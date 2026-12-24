@@ -20,25 +20,25 @@ jobs:
       contents: read
       pull-requests: write
     steps:
-    - uses: actions/checkout@v7
-    - uses: actions/setup-node@v7
-      with:
-        node-version: 26.x
-        cache: npm
-    - run: npm ci
-    - run: npm run lint
-    - run: npm run typecheck
-    - run: npm run build
-    - run: npm run coverage
-    - run: npm run test:integration
-    - run: npm run smoke
-    - run: npm run size
-    - uses: actions/upload-artifact@v7
-      with:
-        name: coverage-lcov
-        path: coverage/lcov.info
-    - name: Dependency review
-      if: github.event_name == 'pull_request'
-      uses: actions/dependency-review-action@v5
-      with:
-        comment-summary-in-pr: always
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26.x
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm run coverage
+      - run: npm run test:integration
+      - run: npm run smoke
+      - run: npm run size
+      - uses: actions/upload-artifact@v7
+        with:
+          name: coverage-lcov
+          path: coverage/lcov.info
+      - name: Dependency review
+        if: github.event_name == 'pull_request'
+        uses: actions/dependency-review-action@v5
+        with:
+          comment-summary-in-pr: always
