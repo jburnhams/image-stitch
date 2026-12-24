@@ -1,3 +1,5 @@
+# The one job a PR waits for. Jobs queue for a runner far longer than they run, so everything a merge needs is in this
+# single Linux job, with the test suites one after another. Add checks as steps here, not as new jobs.
 name: CI
 
 on:
@@ -5,55 +7,38 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  build:
-    name: Build and test
+  ci:
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        node-version: [20.x, 22.x, 24.x, 26.x]
-
+    permissions:
+      contents: read
+      pull-requests: write
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: ${{ matrix.node-version }}
-          cache: "npm"
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Lint
-        run: npm run lint
-
-      - name: Type check
-        run: npm run typecheck
-
-      - name: Build
-        run: npm run build
-
-      - name: Run unit tests
-        run: npm run test:unit
-        env:
-          CI: true
-
-      - name: Run smoke tests for published entrypoints
-        run: npm run smoke
-
-      - name: Enforce browser bundle size budget
-        run: npm run size
-
-      - name: Generate coverage from unit tests
-        run: npm run coverage --silent
-        env:
-          CI: true
-
-      - name: Upload coverage artifact
-        uses: actions/upload-artifact@v7
-        with:
-          name: coverage-lcov${{ matrix.node-version }}
-          path: coverage/lcov.info
+    - uses: actions/checkout@v7
+    - uses: actions/setup-node@v7
+      with:
+        node-version: 26.x
+        cache: npm
+    - run: npm ci
+    - run: npm run lint
+    - run: npm run typecheck
+    - run: npm run build
+    - run: npm run coverage
+    - run: npm run test:integration
+    - run: npm run smoke
+    - run: npm run size
+    - uses: actions/upload-artifact@v7
+      with:
+        name: coverage-lcov
+        path: coverage/lcov.info
+    - name: Dependency review
+      if: github.event_name == 'pull_request'
+      uses: actions/dependency-review-action@v5
+      with:
+        comment-summary-in-pr: always
