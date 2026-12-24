@@ -9,8 +9,7 @@ export type BrowserImageInput = ImageInput | Blob | HTMLCanvasElement;
 type BrowserCanvasInput = HTMLCanvasElement;
 
 export type BrowserImageInputSource =
-  | Array<BrowserImageInput>
-  | AsyncOrSyncIterable<BrowserImageInput>;
+  Array<BrowserImageInput> | AsyncOrSyncIterable<BrowserImageInput>;
 
 type BrowserCanvasInputSource = Array<BrowserCanvasInput> | AsyncOrSyncIterable<BrowserCanvasInput>;
 
