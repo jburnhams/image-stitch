@@ -1,6 +1,6 @@
 {
   "name": "image-stitch",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "Stitch images together efficiently with multi-format support (PNG, JPEG, HEIC), streaming, for node.js and web",
   "repository": {
     "type": "git",
